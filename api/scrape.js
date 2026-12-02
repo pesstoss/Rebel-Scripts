@@ -41,6 +41,9 @@ export default async function handler(req, res) {
         bio = match[1]
           .replace(/\\n/g, ' ')
           .replace(/\\"/g, '"')
+          .normalize('NFKD')                
+          .replace(/[\u0300-\u036f]/g, '')  
+          .replace(/[_#]/g, ' ')            
           .trim();
         break;
       }
