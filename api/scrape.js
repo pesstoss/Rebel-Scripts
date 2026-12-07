@@ -43,7 +43,8 @@ export default async function handler(req, res) {
           .replace(/\\"/g, '"')
           .normalize('NFKD')                
           .replace(/[\u0300-\u036f]/g, '')  
-          .replace(/[_#]/g, ' ')            
+          .replace(/[_#]/g, ' ')
+          .replace(/snap(?=[a-z])/gi, 'snap ')            
           .trim();
         break;
       }
