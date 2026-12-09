@@ -26,39 +26,45 @@ export default async function handler(req, res) {
       .replace(/[™®]/g, '')
       .trim();
 
-        // ULTRA-FLEXIBLE BIO EXTRACTION: Handles internal escaped quotes and line breaks safely
+            // ULTRA-FLEXIBLE BIO EXTRACTION: Scans all bio fields and meta tags safely
+    const decodeAndClean = (str) => str
+      .replace(/\\\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/&#x([\dA-Fa-f]+);/gi, (_, hex) => {
+        const cp = parseInt(hex, 16);
+        return cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : '';
+      })
+      .replace(/&#(\d+);/g, (_, dec) => {
+        const cp = parseInt(dec, 10);
+        return cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : '';
+      })
+      .replace(/\\[rn]/g, ' ')
+      .replace(/\\"/g, '"')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f\ufe0f\u200b-\u200d\ufeff]/g, '')
+      .replace(/[_#]/g, ' ')
+      .replace(/snap(?=[a-z])/gi, 'snap ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
     let bio = '';
     const patterns = [
-      /"bio"\s*,\s*"((?:\\.|[^"\\])*)"/i,
-      /"bio"\s*:\s*"((?:\\.|[^"\\])*)"/i,
-      /\\"bio\\"\s*,\s*\\"((?:\\\\|\\[^"]|[^\\])*)\\"/i,
-      /<meta[^>]*name="description"[^>]*content="([^"]+)"/i
+      /"bio"\s*,\s*"((?:\\.|[^"\\])+)"/gi,
+      /"bio"\s*:\s*"((?:\\.|[^"\\])+)"/gi,
+      /\\"bio\\"\s*,\s*\\"((?:\\\\|\\[^"]|[^\\])+)\\"/gi,
+      /<meta[^>]+(?:name|property)=["'](?:og:)?description["'][^>]+content=["']([^"']+)["']/gi,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["'](?:og:)?description["']/gi
     ];
 
     for (const pattern of patterns) {
-      const match = html.match(pattern);
-      if (match && match[1]) {
-        bio = match[1]
-          .replace(/\\\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-          .replace(/\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-          .replace(/&#x([\dA-Fa-f]+);/gi, (_, hex) => {
-            const cp = parseInt(hex, 16);
-            return cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : '';
-          })
-          .replace(/&#(\d+);/g, (_, dec) => {
-            const cp = parseInt(dec, 10);
-            return cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : '';
-          })
-          .replace(/\\[rn]/g, ' ')
-          .replace(/\\"/g, '"')
-          .normalize('NFKD')
-          .replace(/[\u0300-\u036f\ufe0f]/g, '')
-          .replace(/[_#]/g, ' ')
-          .replace(/snap(?=[a-z])/gi, 'snap ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        break;
+      for (const match of html.matchAll(pattern)) {
+        const candidate = decodeAndClean(match[1]);
+        if (candidate) {
+          bio = candidate;
+          break;
+        }
       }
+      if (bio) break;
     }
 
     res.status(200).json({ name, bio });
