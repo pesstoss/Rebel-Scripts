@@ -43,7 +43,9 @@ export default async function handler(req, res) {
       .normalize('NFKD')
       .replace(/[\u0300-\u036f\ufe0f\u200b-\u200d\ufeff]/g, '')
       .replace(/[_#]/g, ' ')
-      .replace(/snap(?=[a-z])/gi, 'snap ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')         
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')   
+      .replace(/snap(?=[a-z])/gi, 'snap ')         
       .replace(/\s+/g, ' ')
       .trim();
 
