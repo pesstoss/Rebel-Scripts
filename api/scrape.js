@@ -39,12 +39,15 @@ export default async function handler(req, res) {
       const match = html.match(pattern);
       if (match && match[1]) {
         bio = match[1]
+          .replace(/\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+          .replace(/&#x([\dA-Fa-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+          .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
           .replace(/\\n/g, ' ')
           .replace(/\\"/g, '"')
-          .normalize('NFKD')                
-          .replace(/[\u0300-\u036f]/g, '')  
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f\ufe0f]/g, '')
           .replace(/[_#]/g, ' ')
-          .replace(/snap(?=[a-z])/gi, 'snap ')            
+          .replace(/snap(?=[a-z])/gi, 'snap ')
           .trim();
         break;
       }
