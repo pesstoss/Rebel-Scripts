@@ -123,14 +123,14 @@ gtag('config', 'G-9PTPYZ4HM0');
             <button class="btn-paste" onclick="pasteFromClipboard()">Paste From Post 📋</button>
         </div>    
 
+            <!-- Clear instructions for mobile and desktop -->
+            <span class="label">Artist Username / Post URL</span>
+            <input type="text" id="handleInput" placeholder="If no URL, enter username (no @)" oninput="updateConsoles()">
+
             <div id="nameGroup">
                 <span class="label">Artist Name</span>
                 <input type="text" id="nameInput" placeholder="Enter name or use ARTIST USERNAME" oninput="updateConsoles()">
             </div>
-
-            <!-- Clear instructions for mobile and desktop -->
-            <span class="label">Artist Username / Post URL</span>
-            <input type="text" id="handleInput" placeholder="If no URL, enter username (no @)" oninput="updateConsoles()">
 
             <!-- Membership Level Dropdown -->
             <div id="levelGroup">

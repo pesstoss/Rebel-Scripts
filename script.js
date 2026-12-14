@@ -150,7 +150,7 @@ function updateVisibility() {
 
     // 1. Artist Name
     if (nameGroup) {
-        if (gallery === 'snap_allnature' || gallery === 'snap_wildlife' || gallery === 'pictasmacro') {
+        if (gallery === 'snap_allnature' || gallery === 'snap_wildlife' || gallery === 'pictasmacro' || gallery === 'rebel_bnw') {
             nameGroup.style.display = "block";
         } else {
             nameGroup.style.display = "none";
@@ -161,7 +161,7 @@ function updateVisibility() {
     if (firstNameGroup) {
         if (gallery.startsWith('snap_') || gallery.startsWith('pictas')) {
             firstNameGroup.style.display = "block";
-        } else {
+        } else { 
             firstNameGroup.style.display = "none";
         }
     }
@@ -387,7 +387,7 @@ async function updateConsoles() {
     // Grab the new inputs
     const firstName = document.getElementById('firstNameInput') ? document.getElementById('firstNameInput').value : '[FirstName]';
     const rawTitle = document.getElementById('titleInput') ? document.getElementById('titleInput').value.trim() : '';
-    const photoTitle = rawTitle ? ' \n\n' + rawTitle + '\n' : '\n';
+    const photoTitle = rawTitle ? ' \n' + rawTitle + '\n' : '\n';
     const categoryValue = document.getElementById('categoryInput') ? document.getElementById('categoryInput').value : '';
     // Grab the hashtags input and magically format them
     let hashtagsValue = document.getElementById('hashtagsInput') ? document.getElementById('hashtagsInput').value : '';

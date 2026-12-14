@@ -1,6 +1,6 @@
-✦ Featured Photo -{photoTitle}
-✧ Photographer : @{handle} 
-
+✦ Featured Photo ✦{photoTitle}.
+✧ Photographer {name}: @{handle} 
+.
 ♡ Please visit this talented artist’s gallery ♡
 ・────・────・
 ✧ Selected by : @{mod} 
