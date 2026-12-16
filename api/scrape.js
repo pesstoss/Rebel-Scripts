@@ -8,7 +8,9 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(url, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9'
       }
     });
 
@@ -19,14 +21,13 @@ export default async function handler(req, res) {
     if (ogMatch && ogMatch[1]) {
       name = ogMatch[1];
     }
-    
+
     name = name
       .replace(/(\s+shared\s+(a\s+)?(photo|post|video|image|link).*)/i, '')
       .replace(/\s+on\s+VERO.*$/i, '')
       .replace(/[™®]/g, '')
       .trim();
 
-            // ULTRA-FLEXIBLE BIO EXTRACTION: Scans all bio fields and meta tags safely
     const decodeAndClean = (str) => str
       .replace(/\\\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
       .replace(/\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
@@ -43,9 +44,9 @@ export default async function handler(req, res) {
       .normalize('NFKD')
       .replace(/[\u0300-\u036f\ufe0f\u200b-\u200d\ufeff]/g, '')
       .replace(/[_#]/g, ' ')
-      .replace(/([a-z])([A-Z])/g, '$1 $2')         
-      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')   
-      .replace(/snap(?=[a-z])/gi, 'snap ')         
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .replace(/snap(?=[a-z])/gi, 'snap ')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -61,7 +62,7 @@ export default async function handler(req, res) {
     for (const pattern of patterns) {
       for (const match of html.matchAll(pattern)) {
         const candidate = decodeAndClean(match[1]);
-        if (candidate) {
+        if (candidate && !/on VERO\s*$/i.test(candidate)) {
           bio = candidate;
           break;
         }
@@ -69,7 +70,12 @@ export default async function handler(req, res) {
       if (bio) break;
     }
 
-    res.status(200).json({ name, bio });
+    res.status(200).json({
+      name,
+      bio,
+      status: response.status,
+      blocked: html.includes('Just a moment...') || html.includes('cf-browser-verification')
+    });
   } catch (error) {
     res.status(500).json({ error: 'Failed to scrape' });
   }
